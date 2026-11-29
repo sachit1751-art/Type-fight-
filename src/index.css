@@ -174,6 +174,11 @@ kbd {
   justify-content: flex-end;
 }
 
+.top-home-action {
+  border-color: var(--hairline-edge);
+  font-weight: 700;
+}
+
 .tool {
   font-family: var(--mono);
   font-size: 10px;

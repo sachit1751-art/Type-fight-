@@ -99,7 +99,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       ? 'TYPING DEFENCE'
       : activeView === 'arcade'
         ? 'TYPE ARCADE'
-        : 'TYPING ARCADE';
+        : 'TYPING DEFENSE';
 
   const navCollapsed = isMobile && mobileCollapsed;
 
@@ -172,6 +172,20 @@ export const TopBar: React.FC<TopBarProps> = ({
         aria-hidden={navCollapsed}
       >
         <div className="top-actions-inner">
+          {activeView !== 'home' && (
+            <button
+              className="tool top-home-action"
+              type="button"
+              tabIndex={navCollapsed ? -1 : undefined}
+              title="Return to game select"
+              onClick={e => {
+                onGoHome();
+                e.currentTarget.blur();
+              }}
+            >
+              ← HOME
+            </button>
+          )}
           <button
             id="btnTutorial"
             className="tool"
