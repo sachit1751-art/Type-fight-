@@ -12,6 +12,14 @@ import {
   Pose,
 } from './types';
 import { clamp, LINES, LINES_HARD, pick, rand, wordFor } from './words';
+import {
+  heatAfterKey,
+  heatDecayPerSecond,
+  isDifficultySpikeWave as isCoreDifficultySpikeWave,
+  isMilestoneWave,
+  precisionMultiplier,
+  waveForKills,
+} from '../core/progression';
 
 export const W = 960;
 export const H = 420;
@@ -78,6 +86,8 @@ export function freshState(
     overT: 0,
     wpmHistory: [{ t: 0, wpm: 0 }],
     wpmSampleT: 1.5,
+    heat: 0,
+    hitStop: 0,
   };
 }
 
@@ -108,7 +118,7 @@ export function getTarget(G: GameState): Enemy | null {
 export const LEVEL_SPIKE_STEP = 3;
 
 export function isDifficultySpikeWave(wave: number): boolean {
-  return wave >= 3 && wave % LEVEL_SPIKE_STEP === 0;
+  return isCoreDifficultySpikeWave(wave);
 }
 
 export interface EngineCallbacks {
@@ -360,7 +370,7 @@ export function fireEnemyBullet(G: GameState, enemy: Enemy): void {
 }
 
 function addScore(G: GameState, n: number, x: number, y: number): void {
-  const mult = 1 + Math.floor(G.streak / 12);
+  const mult = precisionMultiplier(G.streak, G.heat);
   const cMul = G.challenge?.scoreMul ?? 1;
   const gain = Math.round(n * mult * cMul);
   G.score += gain;
@@ -370,7 +380,7 @@ function addScore(G: GameState, n: number, x: number, y: number): void {
 }
 
 function checkWave(G: GameState, cb: EngineCallbacks): void {
-  const w = Math.floor(G.kills / 8) + 1;
+  const w = waveForKills(G.kills);
   if (w !== G.wave) {
     G.wave = w;
     const spike = isDifficultySpikeWave(w);
@@ -379,6 +389,10 @@ function checkWave(G: GameState, cb: EngineCallbacks): void {
     }
     SFX.wave();
     cb.onWave(w, spike);
+    if (isMilestoneWave(w)) {
+      floatText(G, W * 0.52, 90, `MILESTONE WAVE ${w}`, 'kill');
+      burst(G, W * 0.52, 130, 28, true);
+    }
   }
 }
 
@@ -431,6 +445,7 @@ export function handleChar(G: GameState, raw: string, cb: EngineCallbacks): void
     G.streak++;
     G.weaponCharge++;
     G.bestStreak = Math.max(G.bestStreak, G.streak);
+    G.heat = heatAfterKey(G.heat, true, isFinal && active.marks.every(Boolean));
     cb.onStreakPop();
 
     // Daily Challenge weapon bonuses (bonus score, tracer beam & knockback — never skips letters)
@@ -528,6 +543,7 @@ export function handleChar(G: GameState, raw: string, cb: EngineCallbacks): void
     G.shield.cleanWords = 0;
     G.streak = 0;
     G.weaponCharge = 0;
+    G.heat = heatAfterKey(G.heat, false);
     active.shakeT = 0.3;
     fireEnemyBullet(G, active);
     SFX.wrong();
@@ -555,7 +571,10 @@ function bulletHit(G: GameState, b: Bullet, cb: EngineCallbacks): void {
     e.kb = b.isRail ? 38 : 26;
     burst(G, e.x, e.gy - 42 * e.s, b.isFinal ? 16 : 7, false);
     SFX.hit();
-    if (b.isFinal) finishEnemy(G, e, cb);
+    if (b.isFinal) {
+      G.hitStop = Math.max(G.hitStop, 0.045);
+      finishEnemy(G, e, cb);
+    }
   } else if (G.shield.active) {
     G.shield.flashT = 0.3;
     burst(G, HERO_X + 10, HERO_GY - 42, 8, false);
@@ -609,6 +628,11 @@ function stepFx(G: GameState, dt: number): void {
 }
 
 export function updateGame(G: GameState, dt: number, cb: EngineCallbacks): void {
+  if (G.hitStop > 0) {
+    G.hitStop = Math.max(0, G.hitStop - dt);
+    stepFx(G, dt * 0.35);
+    return;
+  }
   G.time += dt;
   const hero = G.hero;
   hero.phase += dt * 2.2;
@@ -643,6 +667,7 @@ export function updateGame(G: GameState, dt: number, cb: EngineCallbacks): void 
   }
 
   G.runTime += dt;
+  G.heat = Math.max(0, G.heat - heatDecayPerSecond(G.wave) * dt);
   G.wpmSampleT -= dt;
   if (G.wpmSampleT <= 0) {
     G.wpmSampleT = 1.5;
@@ -716,7 +741,7 @@ export function getHudSnapshot(G: GameState): HudSnapshot {
   const acc = G.total ? Math.round((G.correct / G.total) * 100) : 100;
   const mins = G.runTime / 60;
   const wpm = mins > 0.04 ? Math.round((G.correct / 5) / mins) : 0;
-  const mult = 1 + Math.floor(G.streak / 12);
+  const mult = precisionMultiplier(G.streak, G.heat);
   const t = getTarget(G);
   const readout = G.mode === 'playing' && t
     ? `${t.isLine ? 'line' : 'target'} “${t.word}” · ${t.progress}/${t.word.length} · wave ${G.wave}`
@@ -744,6 +769,7 @@ export function getHudSnapshot(G: GameState): HudSnapshot {
     streak: G.streak,
     bestStreak: G.bestStreak,
     mult,
+    heat: Math.round(G.heat),
     shieldActive: G.shield.active,
     cleanWords: G.shield.cleanWords,
     readout,
@@ -1053,6 +1079,21 @@ export function drawGame(
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = P.plate;
   ctx.fillRect(0, 0, W, H);
+
+  // Heat stays deliberately quiet until a player earns it. This is paint, not
+  // a CSS animation, so every canvas frame remains deterministic.
+  if (G.heat > 3) {
+    const heat = G.heat / 100;
+    const wash = ctx.createLinearGradient(0, 0, W, 0);
+    wash.addColorStop(0, 'transparent');
+    wash.addColorStop(0.55, 'transparent');
+    wash.addColorStop(1, P.accent);
+    ctx.save();
+    ctx.globalAlpha = heat * 0.085;
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
 
   ctx.save();
   if (G.shake > 0) {

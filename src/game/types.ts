@@ -142,6 +142,10 @@ export interface GameState {
   overT: number;
   wpmHistory: WpmPoint[];
   wpmSampleT: number;
+  /** Precision heat rewards uninterrupted correct typing. */
+  heat: number;
+  /** Tiny freeze on impact: makes decisive hits readable at any frame rate. */
+  hitStop: number;
 }
 
 export interface Palette {
@@ -198,6 +202,7 @@ export interface HudSnapshot {
   streak: number;
   bestStreak: number;
   mult: number;
+  heat: number;
   shieldActive: boolean;
   cleanWords: number;
   readout: string;

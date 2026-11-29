@@ -35,7 +35,7 @@ This repository implements **HAIRLINE — Type Arcade & Typing Defense**, a Reac
 - **No unrelated features**: Keep the app strictly focused on typing games, onboarding, D3 speed charts, and sharing.
 - **No raw HTML injection**: Never introduce `dangerouslySetInnerHTML`. Use explicit token parsing for inline highlight tags.
 - **No browser popups**: Avoid `window.alert` and `window.open`; external share actions use anchor links or Web Share / file download.
-- **Hairline Discipline**: Honor Light and Dark plate custom properties; never introduce gradients, drop-shadow clutter, or off-palette hues beyond `--accent` warning red.
+- **Hairline Discipline**: Honor Light and Dark plate custom properties. Subtle palette-bound gradients may provide depth and heat feedback; avoid drop-shadow clutter and arbitrary hues.
 - **Tabular Numerals**: Numeric readouts, HUD stats, and D3 metrics must retain `font-variant-numeric: tabular-nums`.
 
 ## Verification Commands

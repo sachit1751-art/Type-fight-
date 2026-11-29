@@ -73,6 +73,23 @@ export const HudBar: React.FC<HudBarProps> = ({ hud, streakPop }) => {
           {hud.mult > 1 ? ` · ${hud.mult}× pts` : ''}
         </b>
       </div>
+
+      <div className={`hud-cell hud-heat${hud.heat >= 90 ? ' max' : ''}`}>
+        <span className="cap">Precision heat</span>
+        <div className="heat-row">
+          <div
+            className="heat-track"
+            role="progressbar"
+            aria-label="Precision heat"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={hud.heat}
+          >
+            <div className="heat-fill" style={{ width: `${hud.heat}%` }} />
+          </div>
+          <b className="mono hud-num">{hud.heat}%</b>
+        </div>
+      </div>
     </section>
   );
 };

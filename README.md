@@ -10,8 +10,9 @@
 
 ### Type Arcade
 - Type approaching words to fire at targets in a side-scrolling arena.
-- Build streaks, manage health, and progress through increasingly difficult waves.
+- Build streaks, charge the Precision Heat meter for up to a 4× score multiplier, manage health, and progress through increasingly difficult waves.
 - Clean-word bonuses reward accurate typing.
+- Every fifth wave is a Milestone Wave: pressure rises and the arena announces the achievement.
 
 ### Typing Defense
 - Defend a central keep across three isometric lanes.
@@ -52,6 +53,13 @@ Create a production build:
 
 ```bash
 bun run build
+```
+
+Verify the game logic and type-check before shipping:
+
+```bash
+bun run test
+bun run lint
 ```
 
 ## Deploy to Cloudflare Workers
