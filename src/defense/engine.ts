@@ -1,4 +1,5 @@
 import { ensureAudio, SFX } from '../game/audio';
+import { heatAfterKey, heatDecayPerSecond, precisionMultiplier } from '../core/progression';
 import { DailyChallenge, PlayVariant, recordDailyRun, WeaponType } from '../game/challenge';
 import { recordRunHistory } from '../game/history';
 import { RunRecordFlags } from '../game/rank';
@@ -149,6 +150,7 @@ export interface DefenseHudSnapshot {
   wpm: number;
   mult: number;
   streak: number;
+  heat: number;
   bestStreak: number;
   bestScore: number;
   inkCombo: number;
@@ -546,6 +548,7 @@ export class TypingDefenseController {
       ink: ch?.startingInk ?? 25,
       score: 0,
       streak: 0,
+      heat: 0,
       bestStreak: 0,
       killCombo: 0,
       killComboT: 0,
@@ -570,7 +573,7 @@ export class TypingDefenseController {
   }
 
   private mult(): number {
-    return Math.min(5, 1 + Math.floor(this.G.streak / 15));
+    return Math.min(5, precisionMultiplier(this.G.streak, this.G.heat));
   }
 
   private getInkMult(): number {
@@ -608,6 +611,7 @@ export class TypingDefenseController {
       wpm,
       mult: this.mult(),
       streak: this.G.streak,
+      heat: Math.round(this.G.heat),
       bestStreak: this.G.bestStreak,
       bestScore: this.getBestScore(),
       inkCombo: this.G.killCombo,
@@ -875,6 +879,7 @@ export class TypingDefenseController {
       t.marks[i] = 'ok';
       this.G.correct++;
       this.G.streak++;
+      this.G.heat = heatAfterKey(this.G.heat, true, false);
       this.G.weaponCharge++;
       this.G.bestStreak = Math.max(this.G.bestStreak, this.G.streak);
       this.G.ink += 1;
@@ -926,6 +931,7 @@ export class TypingDefenseController {
       t.clean = false;
       this.G.wrong++;
       this.G.streak = 0;
+      this.G.heat = heatAfterKey(this.G.heat, false);
       this.G.killCombo = 0;
       this.G.killComboT = 0;
       this.G.weaponCharge = 0;
@@ -1483,6 +1489,7 @@ export class TypingDefenseController {
 
     if (this.G.running && !this.G.paused) {
       this.G.t += dt;
+      this.G.heat = Math.max(0, this.G.heat - heatDecayPerSecond(this.G.wave || 1) * dt);
       if (this.G.killCombo > 0) {
         this.G.killComboT -= dt;
         this.comboHudAccum += dt;

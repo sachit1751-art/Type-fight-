@@ -53,6 +53,7 @@ const INITIAL_HUD: DefenseHudSnapshot = {
   wpm: 0,
   mult: 1,
   streak: 0,
+  heat: 0,
   bestStreak: 0,
   bestScore: 0,
   inkCombo: 0,
@@ -524,6 +525,15 @@ export const TypingDefenseView = forwardRef<TypingDefenseHandle, TypingDefenseVi
                 className={`td-combo-fill${hud.inkMult > 1 ? ' hot' : ''}`}
                 style={{ width: `${Math.round(hud.inkComboRatio * 100)}%` }}
               />
+            </div>
+          </div>
+          <div className={`hud-cell hud-heat${hud.heat >= 90 ? ' max' : ''}`}>
+            <span className="cap">Precision heat</span>
+            <div className="heat-row">
+              <div className="heat-track" role="progressbar" aria-label="Precision heat" aria-valuemin={0} aria-valuemax={100} aria-valuenow={hud.heat}>
+                <div className="heat-fill" style={{ width: `${hud.heat}%` }} />
+              </div>
+              <b className="mono hud-num">{hud.heat}%</b>
             </div>
           </div>
         </section>
