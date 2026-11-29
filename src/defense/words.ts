@@ -1,5 +1,5 @@
 export const DEFENSE_SHORT =
-  'arc,ash,bay,bolt,bow,cart,clay,coal,crow,dawn,dew,dust,elm,fang,fern,flag,flint,fog,fox,gate,gem,glow,gust,hawk,helm,hill,horn,ink,iron,ivy,jade,jest,keel,kite,lamp,lark,leaf,lens,loom,lynx,mast,mint,moat,moth,nail,nest,oak,oar,orb,owl,path,pike,pine,quay,quill,raft,reed,rook,rope,rune,sage,salt,seed,shoe,silk,slab,soot,spur,star,tide,tin,toll,tusk,urn,vale,vane,vine,wax,well,wick,wing,wolf,yarn,yew,yoke,zinc,zeal'.split(',');
+  'arc,ash,bay,bolt,bow,cart,clay,coal,crow,dawn,dew,dust,elm,fang,fern,flag,flint,fog,fox,gate,gem,glow,gust,hawk,helm,hill,horn,ink,iron,ivy,jade,jest,keel,kite,lamp,lark,leaf,lens,loom,lynx,mast,mint,moat,moth,nail,nest,oak,oar,orb,owl,path,pike,pine,quay,quill,raft,reed,rook,rope,rune,sage,salt,seed,shoe,silk,slab,soot,spur,star,tide,tin,toll,tusk,urn,vale,vane,vine,wax,well,wick,wing,wolf,yarn,yew,yoke,zinc,zeal,anvil,barb,crag,dyke,fort,glyph,keep,ledge,march,post,ramp,spire,torch,ward'.split(',');
 
 export const DEFENSE_MID =
   'anchor,archer,armour,beacon,bridge,bucket,canyon,castle,cinder,cipher,cobble,copper,cursor,dagger,drifts,dragon,embers,falcon,fathom,ferric,forger,gallop,garden,gravel,goblet,hammer,harbor,hearth,helmet,hollow,island,jasper,jigsaw,kettle,kindle,ladder,lantern,legion,marble,meadow,mortar,needle,nimbus,oracle,orchid,parcel,pebble,pillar,plinth,quiver,quarry,rampart,ribbon,rudder,saddle,sentry,signal,timber,turret,tunnel,umbral,vessel,voyage,walker,willow,window,yonder,zenith,zephyr'.split(',');
@@ -27,6 +27,13 @@ export const DEFENSE_LINES = [
   'a quick red fox',
   'keep the fire',
   'shields up now',
+  'the rampart stands firm',
+  'light every watchfire',
+  'the north gate holds',
+  'ink marks the target',
+  'ready the outer wall',
+  'keep each lane clear',
+  'the bell calls dawn',
 ];
 
 export const DEFENSE_LINES_HARD = [
@@ -37,6 +44,9 @@ export const DEFENSE_LINES_HARD = [
   'intercontinental signal transmission',
   'disproportionate vanguard offensive',
   'crystallized architectural equilibrium',
+  'coordinated bastion counteroffensive',
+  'interlocking siege engine protocol',
+  'unrelenting perimeter reinforcement',
 ];
 
 export const pickDefense = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];

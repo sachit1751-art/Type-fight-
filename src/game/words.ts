@@ -5,7 +5,9 @@ export const WORDS_SHORT = [
   'dot', 'dash', 'arc', 'grid', 'wave', 'bolt', 'spark', 'pixel', 'laser',
   'robot', 'storm', 'cloud', 'flame', 'stone', 'blade', 'arrow', 'shield',
   'quest', 'map', 'key', 'lock', 'star', 'moon', 'sun', 'wind', 'rain',
-  'fire', 'wolf', 'bear', 'fox', 'owl', 'elk',
+  'fire', 'wolf', 'bear', 'fox', 'owl', 'elk', 'rift', 'beam', 'node',
+  'byte', 'core', 'drum', 'fuse', 'glow', 'haze', 'jolt', 'knot', 'link',
+  'mark', 'nova', 'relay', 'pulse', 'ring', 'scan', 'tone', 'unit', 'void',
 ];
 
 export const WORDS_MID = [
@@ -17,7 +19,11 @@ export const WORDS_MID = [
   'hammer', 'anchor', 'beacon', 'cipher', 'delta', 'echo', 'flux', 'glyph',
   'haven', 'iris', 'jade', 'karma', 'lumen', 'misty', 'novel', 'onyx',
   'prism', 'quartz', 'ridge', 'solar', 'tulip', 'umbra', 'vault', 'willow',
-  'xenon', 'yield', 'zephyr', 'isometric', 'hairline',
+  'xenon', 'yield', 'zephyr', 'isometric', 'hairline', 'afterburn',
+  'battery', 'circuit', 'drifter', 'encoder', 'fission', 'glacier',
+  'horizon', 'impulse', 'javelin', 'kinetic', 'lockstep', 'mission',
+  'network', 'outpost', 'payload', 'quantum', 'reactor', 'signal',
+  'tension', 'uplink', 'voltage', 'waypoint',
 ];
 
 export const WORDS_LONG = [
@@ -35,7 +41,11 @@ export const WORDS_LONG = [
   'mountaineer', 'nevertheless', 'oscilloscope', 'protagonist',
   'quarterback', 'rattlesnake', 'silhouette', 'transmission',
   'undercurrent', 'verification', 'watchtower', 'extinguisher',
-  'yellowhammer', 'zoetrope',
+  'yellowhammer', 'zoetrope', 'adrenaline', 'breakthrough', 'calibration',
+  'detonator', 'expedition', 'firebrand', 'grappling', 'headquarters',
+  'interceptor', 'jumpstart', 'kilometer', 'lightning', 'magnitude',
+  'navigator', 'overwatch', 'perimeter', 'quickdraw', 'rendezvous',
+  'sentinel', 'traversal', 'undertow', 'vindicator', 'windstorm',
 ];
 
 export const WORDS_ELITE = [
@@ -73,6 +83,14 @@ export const LINES = [
   'we walk in line',
   'aim shoot type',
   'the fox runs fast',
+  'keep your focus steady',
+  'every letter counts',
+  'hold fast at the line',
+  'the signal stays clear',
+  'make the next shot count',
+  'precision beats panic',
+  'the horizon is moving',
+  'calm hands quick keys',
 ];
 
 export const LINES_HARD = [
@@ -84,6 +102,11 @@ export const LINES_HARD = [
   'electrochemical equilibrium breakdown',
   'overwhelming ballistic trajectory',
   'perpendicular perimeter breach',
+  'sustained precision under pressure',
+  'synchronized ballistic recalibration',
+  'unforgiving countermeasure protocol',
+  'electromagnetic defense failure',
+  'interlocking signal verification',
 ];
 
 export const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
