@@ -36,6 +36,7 @@ export interface Enemy {
   attackCd: number;
   muzzleT: number;
   seed: number;
+  isBoss?: boolean;
 }
 
 export interface Bullet {
@@ -146,6 +147,7 @@ export interface GameState {
   heat: number;
   /** Tiny freeze on impact: makes decisive hits readable at any frame rate. */
   hitStop: number;
+  bossSpawnedWave: number | null;
 }
 
 export interface Palette {

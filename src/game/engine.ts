@@ -88,6 +88,7 @@ export function freshState(
     wpmSampleT: 1.5,
     heat: 0,
     hitStop: 0,
+    bossSpawnedWave: null,
   };
 }
 
@@ -390,10 +391,46 @@ function checkWave(G: GameState, cb: EngineCallbacks): void {
     SFX.wave();
     cb.onWave(w, spike);
     if (isMilestoneWave(w)) {
+      spawnMilestoneBoss(G);
       floatText(G, W * 0.52, 90, `MILESTONE WAVE ${w}`, 'kill');
       burst(G, W * 0.52, 130, 28, true);
     }
   }
+}
+
+function spawnMilestoneBoss(G: GameState): void {
+  if (G.bossSpawnedWave === G.wave) return;
+  G.bossSpawnedWave = G.wave;
+  const phrases = [
+    'the unbroken line must hold',
+    'precision under pressure wins',
+    'the last signal never fades',
+    'every keystroke defends the line',
+  ];
+  const word = phrases[(G.wave / 5 - 1) % phrases.length];
+  G.enemies.push({
+    id: G.nextId++,
+    type: 'brute',
+    word,
+    isLine: true,
+    isBoss: true,
+    progress: 0,
+    marks: [],
+    completed: false,
+    x: W + 165,
+    gy: LANES[1].gy,
+    s: 1.55,
+    speed: (18 + G.wave * 1.1) * (G.challenge?.enemySpeedMul ?? 1),
+    phase: rand(0, Math.PI * 2),
+    state: 'alive',
+    deathT: 0,
+    flashT: 0,
+    shakeT: 0,
+    kb: 0,
+    attackCd: 1.2,
+    muzzleT: 0,
+    seed: rand(0, 100),
+  });
 }
 
 export function finishEnemy(G: GameState, e: Enemy, cb: EngineCallbacks): void {
@@ -403,10 +440,10 @@ export function finishEnemy(G: GameState, e: Enemy, cb: EngineCallbacks): void {
   if (G.activeId === e.id) G.activeId = null;
   G.kills++;
   const cMul = G.challenge?.scoreMul ?? 1;
-  const bonus = Math.round((30 + e.word.length * 5) * cMul);
+  const bonus = Math.round((30 + e.word.length * 5 + (e.isBoss ? 180 : 0)) * cMul);
   G.score += bonus;
   floatText(G, e.x, e.gy - 96 * e.s, `${e.word}  +${bonus}`, 'kill');
-  burst(G, e.x, e.gy - 40 * e.s, 18, false);
+  burst(G, e.x, e.gy - 40 * e.s, e.isBoss ? 42 : 18, e.isBoss);
   SFX.die();
   checkWave(G, cb);
 }
@@ -1205,6 +1242,14 @@ export function drawGame(
       },
       P
     );
+    if (e.isBoss && e.state === 'alive') {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '700 9px ui-monospace, monospace';
+      ctx.fillStyle = P.accent;
+      ctx.fillText('MILESTONE BOSS', e.x, e.gy - 128 * e.s);
+      ctx.restore();
+    }
   }
   maybeHero(Infinity);
 
